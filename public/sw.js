@@ -42,9 +42,30 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    const {
-        request
-    } = event;
+    const { request } = event;
+
+    // Skip caching for non-http(s) schemes (chrome-extension, moz-extension, etc.)
+    if (!request.url.startsWith("http://") && !request.url.startsWith("https://")) {
+        return;
+    }
+
+    // Skip caching for API calls - always fetch fresh data for real-time updates
+    if (request.url.includes("/api/")) {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    return response;
+                })
+                .catch(() => {
+                    // Return offline error for API calls when offline
+                    return new Response(JSON.stringify({ error: "Offline" }), {
+                        status: 503,
+                        headers: { "Content-Type": "application/json" },
+                    });
+                })
+        );
+        return;
+    }
 
     if (request.mode === "navigate") {
         event.respondWith(
@@ -61,6 +82,7 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
+    // Cache only static assets, not API data
     event.respondWith(
         caches.match(request).then((cachedResponse) => {
             if (cachedResponse) {
