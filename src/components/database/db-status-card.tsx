@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 
 export function DbStatusCard() {
-  const { data, isLoading, isError, isFetching, refetch } = useDbStatus()
+  const { data, isLoading, isFetching, refetch } = useDbStatus()
   const [copiedTab, setCopiedTab] = React.useState<string | null>(null)
 
   const isHealthy = data?.status === 'healthy' && data?.database?.success

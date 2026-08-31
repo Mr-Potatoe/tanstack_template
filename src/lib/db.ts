@@ -19,9 +19,8 @@ export interface DbConfig {
   }
 }
 
-// Global type declaration for hot-reloading preservation in Next.js
+// Global declaration for hot-reloading preservation in Next.js
 declare global {
-  // eslint-disable-next-line no-var
   var __mysqlPool: Pool | undefined
 }
 
@@ -125,9 +124,10 @@ export function getPool(): Pool {
  * @example
  * const users = await query<User>('SELECT id, name, email FROM users WHERE active = ?', [1])
  */
-export async function query<T = RowDataPacket>(sql: string, params?: any[]): Promise<T[]> {
+export async function query<T = RowDataPacket>(sql: string, params?: unknown[]): Promise<T[]> {
   const pool = getPool()
-  const [rows] = await pool.query<T[] & RowDataPacket[][]>(sql, params)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [rows] = await pool.query<T[] & RowDataPacket[][]>(sql, params as any)
   return rows as T[]
 }
 
@@ -137,7 +137,7 @@ export async function query<T = RowDataPacket>(sql: string, params?: any[]): Pro
  * @example
  * const user = await queryOne<User>('SELECT id, name, email FROM users WHERE id = ? LIMIT 1', [userId])
  */
-export async function queryOne<T = RowDataPacket>(sql: string, params?: any[]): Promise<T | null> {
+export async function queryOne<T = RowDataPacket>(sql: string, params?: unknown[]): Promise<T | null> {
   const rows = await query<T>(sql, params)
   return rows.length > 0 ? rows[0] : null
 }
@@ -149,9 +149,10 @@ export async function queryOne<T = RowDataPacket>(sql: string, params?: any[]): 
  * const result = await execute('INSERT INTO users (name, email) VALUES (?, ?)', ['Alice', 'alice@example.com'])
  * console.log('Inserted ID:', result.insertId)
  */
-export async function execute(sql: string, params?: any[]): Promise<ResultSetHeader> {
+export async function execute(sql: string, params?: unknown[]): Promise<ResultSetHeader> {
   const pool = getPool()
-  const [result] = await pool.execute<ResultSetHeader>(sql, params)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [result] = await pool.execute<ResultSetHeader>(sql, params as any)
   return result
 }
 
@@ -240,7 +241,7 @@ export async function closePool(): Promise<void> {
   }
 }
 
-export default {
+const db = {
   getPool,
   query,
   queryOne,
@@ -249,3 +250,5 @@ export default {
   testConnection,
   closePool,
 }
+
+export default db
